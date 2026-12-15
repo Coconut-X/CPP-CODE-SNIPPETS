@@ -2,7 +2,7 @@
   "name": "cpp-code-snippets",
   "displayName": "C++ Fast Code Snippets",
   "description": "Commonly Used C++ Code Snippets",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "publisher": "AliImran",
   "icon": "public/icon.png",
   "engines": {

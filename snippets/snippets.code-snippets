@@ -231,4 +231,1104 @@
         ],
         "description": "C++ Lambda Function Template"
     },
+
+    "algo_dsu": {
+        "prefix": "dsu",
+        "body": [
+            "class DSU{",
+            "    public:",
+            "    vector<int> parent, rank;",
+            "    DSU(int n){",
+            "        parent.resize(n);",
+            "        rank.resize(n);",
+            "        for(int i = 0; i < n; i++) parent[i] = i, rank[i] = 1;",
+            "    }",
+            "",
+            "    int find(int i){",
+            "        return parent[i] == i ? i : (parent[i] = find(parent[i]));",
+            "    }",
+            "",
+            "    void unite(int x, int y){",
+            "        int s1 = find(x), s2 = find(y);",
+            "        if(s1 != s2){",
+            "            if(rank[s1] < rank[s2]) parent[s1] = s2;",
+            "            else if(rank[s1] > rank[s2]) parent[s2] = s1;",
+            "            else{",
+            "                parent[s1] = s2;",
+            "                rank[s2]++;",
+            "            }",
+            "        }",
+            "    }",
+            "};$0"
+        ],
+        "description": "DSU / Union-Find with path compression and union by rank"
+    },
+
+    "algo_kruskal": {
+        "prefix": "kruskal",
+        "body": [
+            "vector<tuple<int,int,int>> ${1:edges};",
+            "sort(${1:edges}.begin(), ${1:edges}.end(), [](const tuple<int,int,int>& a, const tuple<int,int,int>& b){return get<2>(a) < get<2>(b);});",
+            "",
+            "DSU dsu(${2:n});",
+            "ll count = 0, cost = 0;",
+            "",
+            "for(auto& [a, b, w] : ${1:edges}){",
+            "    if(dsu.find(a) != dsu.find(b)){",
+            "        cost += w;",
+            "        count++;",
+            "        dsu.unite(a, b);",
+            "    }",
+            "    if(count == ${2:n} - 1) break;",
+            "}",
+            "$0"
+        ],
+        "description": "Kruskal's MST using DSU (edges 0-indexed, assumes DSU class exists)"
+    },
+
+    "algo_dijkstra": {
+        "prefix": "dijkstra",
+        "body": [
+            "vector<ll> dist(${1:n}, 1e18); //initialize to infinity",
+            "priority_queue<pair<ll,ll>, vector<pair<ll,ll>>, greater<pair<ll,ll>>> pq;",
+            "dist[${2:src}] = 0;",
+            "pq.push({0, ${2:src}}); //dist, source",
+            "",
+            "while(!pq.empty()){",
+            "    auto [d, u] = pq.top();",
+            "    pq.pop();",
+            "    if(d > dist[u]) continue; //someone else already found shortest dist, d is not stale",
+            "",
+            "    for(auto& [v, w] : ${3:adj}[u]){",
+            "        if(dist[u] + w < dist[v]){",
+            "            dist[v] = dist[u] + w;",
+            "            pq.push({dist[v], v});",
+            "        }",
+            "    }",
+            "}$0"
+        ],
+        "description": "Dijkstra's shortest path (adjacency list of {v, w} pairs, long long weights)"
+    },
+
+    "algo_bellman_ford": {
+        "prefix": "bellmanford",
+        "body": [
+            "vector<ll> dist(${1:n}, 1e18);",
+            "dist[${2:src}] = 0;",
+            "bool negcycle = false;",
+            "",
+            "for(int iter = 0; iter < ${1:n}; iter++){",
+            "    bool updated = false;",
+            "    for(auto& [u, v, w] : ${3:edges}){",
+            "        if(dist[u] < (ll)1e18 and dist[u] + w < dist[v]){",
+            "            dist[v] = dist[u] + w;",
+            "            updated = true;",
+            "            if(iter == ${1:n} - 1) negcycle = true;",
+            "        }",
+            "    }",
+            "    if(!updated) break;",
+            "}$0"
+        ],
+        "description": "Bellman-Ford with negative cycle detection (edges as tuple<u,v,w>)"
+    },
+
+    "algo_floyd_warshall": {
+        "prefix": "floydwarshall",
+        "body": [
+            "for(int k = 0; k < ${1:n}; k++){",
+            "    for(int i = 0; i < ${1:n}; i++){",
+            "        for(int j = 0; j < ${1:n}; j++){",
+            "            if(${2:dist}[i][k] < (ll)1e18 and ${2:dist}[k][j] < (ll)1e18){",
+            "                ${2:dist}[i][j] = min(${2:dist}[i][j], ${2:dist}[i][k] + ${2:dist}[k][j]);",
+            "            }",
+            "        }",
+            "    }",
+            "}$0"
+        ],
+        "description": "Floyd-Warshall all-pairs shortest path (dist[i][j] pre-filled with edge weights / 1e18)"
+    },
+
+    "algo_bfs_iterative": {
+        "prefix": "bfs",
+        "body": [
+            "vector<int> dist(${1:n}, -1);",
+            "queue<int> q;",
+            "dist[${2:src}] = 0;",
+            "q.push(${2:src});",
+            "",
+            "while(!q.empty()){",
+            "    int u = q.front(); q.pop();",
+            "    for(int v : ${3:adj}[u]){",
+            "        if(dist[v] == -1){",
+            "            dist[v] = dist[u] + 1;",
+            "            q.push(v);",
+            "        }",
+            "    }",
+            "}$0"
+        ],
+        "description": "Iterative BFS from a single source, tracks distance"
+    },
+
+    "algo_dfs_iterative": {
+        "prefix": "dfs",
+        "body": [
+            "vector<bool> visited(${1:n}, false);",
+            "stack<int> st;",
+            "st.push(${2:src});",
+            "",
+            "while(!st.empty()){",
+            "    int u = st.top(); st.pop();",
+            "    if(visited[u]) continue;",
+            "    visited[u] = true;",
+            "",
+            "    for(int v : ${3:adj}[u]){",
+            "        if(!visited[v]) st.push(v);",
+            "    }",
+            "}$0"
+        ],
+        "description": "Iterative DFS using an explicit stack (avoids recursion-depth segfault on deep graphs)"
+    },
+
+    "algo_topo_sort_kahn": {
+        "prefix": "toposort",
+        "body": [
+            "vector<int> indeg(${1:n}, 0);",
+            "for(int u = 0; u < ${1:n}; u++){",
+            "    for(int v : ${2:adj}[u]) indeg[v]++;",
+            "}",
+            "",
+            "queue<int> q;",
+            "for(int i = 0; i < ${1:n}; i++) if(indeg[i] == 0) q.push(i);",
+            "",
+            "vector<int> order;",
+            "while(!q.empty()){",
+            "    int u = q.front(); q.pop();",
+            "    order.push_back(u);",
+            "    for(int v : ${2:adj}[u]){",
+            "        if(--indeg[v] == 0) q.push(v);",
+            "    }",
+            "}",
+            "",
+            "bool hascycle = (int)order.size() != ${1:n};$0"
+        ],
+        "description": "Topological sort via Kahn's algorithm (indegree BFS), detects cycle if order.size() != n"
+    },
+
+    "algo_binary_lifting_build": {
+        "prefix": "binlift",
+        "body": [
+            "int LOG = 1;",
+            "while(1LL << LOG <= ${1:n}) LOG++;",
+            "",
+            "vector<int> parent(${1:n}, -1);",
+            "vector<vector<int>> up(${1:n}, vector<int>(LOG, -1));",
+            "",
+            "for(int i = 0; i < ${1:n}; i++) up[i][0] = parent[i];",
+            "",
+            "for(int j = 1; j < LOG; j++){",
+            "    for(int i = 0; i < ${1:n}; i++){",
+            "        int mid = up[i][j - 1];",
+            "        up[i][j] = mid == -1 ? -1 : up[mid][j - 1];",
+            "    }",
+            "}$0"
+        ],
+        "description": "Binary lifting table build (up[i][j] = 2^j-th ancestor of i, parent[] must be filled first)"
+    },
+
+    "algo_kth_ancestor_query": {
+        "prefix": "kthanc",
+        "body": [
+            "for(int j = 0; j < LOG and ${1:x} != -1; j++){",
+            "    if((${2:k} >> j) & 1){",
+            "        ${1:x} = up[${1:x}][j];",
+            "    }",
+            "}$0"
+        ],
+        "description": "Jump x up k ancestors using the binary lifting table (assumes up[][] and LOG exist)"
+    },
+
+    "algo_calc_depth": {
+        "prefix": "calcdepth",
+        "body": [
+            "void calcdepth(vector<vector<int>>& adj, vector<int>& depth, vector<int>& parent, int u, int p){",
+            "    for(int e : adj[u]){",
+            "        if(e == p) continue;",
+            "        depth[e] = depth[u] + 1;",
+            "        parent[e] = u;",
+            "        calcdepth(adj, depth, parent, e, u);",
+            "    }",
+            "}$0"
+        ],
+        "description": "Recursive depth/parent fill from a root (watch recursion depth on wide trees, prefer bfsdepth below for n > ~1e5)"
+    },
+
+    "algo_calc_depth_bfs": {
+        "prefix": "bfsdepth",
+        "body": [
+            "vector<int> depth(${1:n}, 0);",
+            "vector<int> parent(${1:n}, -1);",
+            "vector<bool> visited(${1:n}, false);",
+            "queue<int> q;",
+            "q.push(${2:root});",
+            "visited[${2:root}] = true;",
+            "",
+            "while(!q.empty()){",
+            "    int u = q.front(); q.pop();",
+            "    for(int v : ${3:adj}[u]){",
+            "        if(!visited[v]){",
+            "            visited[v] = true;",
+            "            depth[v] = depth[u] + 1;",
+            "            parent[v] = u;",
+            "            q.push(v);",
+            "        }",
+            "    }",
+            "}$0"
+        ],
+        "description": "Iterative BFS depth/parent fill from a root, safe for deep trees"
+    },
+
+    "algo_lca_binary_lifting": {
+        "prefix": "lca",
+        "body": [
+            "int lca(vector<vector<int>>& up, vector<int>& depth, int LOG, int a, int b){",
+            "    if(depth[a] < depth[b]) swap(a, b);",
+            "",
+            "    for(int j = LOG - 1; j >= 0; j--){",
+            "        if(depth[a] - (1 << j) >= depth[b]){",
+            "            a = up[a][j];",
+            "        }",
+            "    }",
+            "",
+            "    if(a == b) return a;",
+            "",
+            "    for(int j = LOG - 1; j >= 0; j--){",
+            "        if(up[a][j] != up[b][j]){",
+            "            a = up[a][j];",
+            "            b = up[b][j];",
+            "        }",
+            "    }",
+            "",
+            "    return up[a][0];",
+            "}$0"
+        ],
+        "description": "LCA via binary lifting (depth equalize, then jump high-to-low while ancestors differ)"
+    },
+
+    "algo_tree_diameter": {
+        "prefix": "treediam",
+        "body": [
+            "auto farthest = [&](int src, vector<vector<int>>& adj, int n){",
+            "    vector<int> dist(n, -1);",
+            "    queue<int> q;",
+            "    dist[src] = 0;",
+            "    q.push(src);",
+            "    int far = src;",
+            "    while(!q.empty()){",
+            "        int u = q.front(); q.pop();",
+            "        if(dist[u] > dist[far]) far = u;",
+            "        for(int v : adj[u]){",
+            "            if(dist[v] == -1){",
+            "                dist[v] = dist[u] + 1;",
+            "                q.push(v);",
+            "            }",
+            "        }",
+            "    }",
+            "    return make_pair(far, dist[far]);",
+            "};",
+            "",
+            "auto [x, d1] = farthest(0, ${1:adj}, ${2:n});",
+            "auto [y, diameter] = farthest(x, ${1:adj}, ${2:n});$0"
+        ],
+        "description": "Tree diameter using two BFS passes (farthest node from any node, then farthest from that)"
+    },
+
+    "algo_sieve": {
+        "prefix": "sieve",
+        "body": [
+            "vector<bool> isprime(${1:MAXN} + 1, true);",
+            "isprime[0] = isprime[1] = false;",
+            "for(ll i = 2; i * i <= ${1:MAXN}; i++){",
+            "    if(isprime[i]){",
+            "        for(ll j = i * i; j <= ${1:MAXN}; j += i) isprime[j] = false;",
+            "    }",
+            "}$0"
+        ],
+        "description": "Sieve of Eratosthenes"
+    },
+
+    "algo_modpow": {
+        "prefix": "modpow",
+        "body": [
+            "const ll MOD = ${1:1000000007};",
+            "ll power(ll a, ll b, ll mod = MOD){",
+            "    ll res = 1;",
+            "    a %= mod;",
+            "    while(b > 0){",
+            "        if(b & 1) res = res * a % mod;",
+            "        a = a * a % mod;",
+            "        b >>= 1;",
+            "    }",
+            "    return res;",
+            "}$0"
+        ],
+        "description": "Fast exponentiation mod p (also doubles as modular inverse via power(a, MOD-2))"
+    },
+
+    "algo_factorial_table": {
+        "prefix": "factable",
+        "body": [
+            "const int MX = ${1:1000005};",
+            "ll f[MX], fi[MX];",
+            "void init(){",
+            "    f[0] = 1;",
+            "    for(int i = 1; i < MX; i++) f[i] = f[i - 1] * i % MOD;",
+            "    fi[MX - 1] = power(f[MX - 1], MOD - 2);",
+            "    for(int i = MX - 1; i > 0; i--) fi[i - 1] = fi[i] * i % MOD;",
+            "}",
+            "",
+            "ll C(ll n, ll k){",
+            "    if(k < 0 or k > n) return 0;",
+            "    return f[n] * fi[k] % MOD * fi[n - k] % MOD;",
+            "}$0"
+        ],
+        "description": "Factorial + inverse factorial table for O(1) nCr mod p (needs power() from modpow snippet, call init() first)"
+    },
+
+    "algo_gcd_ext": {
+        "prefix": "extgcd",
+        "body": [
+            "ll extgcd(ll a, ll b, ll& x, ll& y){",
+            "    if(b == 0){",
+            "        x = 1; y = 0;",
+            "        return a;",
+            "    }",
+            "    ll x1, y1;",
+            "    ll g = extgcd(b, a % b, x1, y1);",
+            "    x = y1;",
+            "    y = x1 - (a / b) * y1;",
+            "    return g;",
+            "}$0"
+        ],
+        "description": "Extended Euclidean algorithm, solves ax + by = gcd(a,b)"
+    },
+
+    "algo_prefix_sum": {
+        "prefix": "prefsum",
+        "body": [
+            "vector<ll> ${1:prefix}(${2:n} + 1, 0);",
+            "for(int i = 0; i < ${2:n}; i++) ${1:prefix}[i + 1] = ${1:prefix}[i] + ${3:arr}[i];",
+            "// sum of [l, r) is ${1:prefix}[r] - ${1:prefix}[l]$0"
+        ],
+        "description": "1D prefix sum array, O(1) range sum query"
+    },
+
+    "algo_diff_array": {
+        "prefix": "diffarr",
+        "body": [
+            "vector<ll> ${1:diff}(${2:n} + 1, 0);",
+            "// range update [l, r] += val",
+            "${1:diff}[${3:l}] += ${4:val};",
+            "${1:diff}[${5:r} + 1] -= ${4:val};",
+            "// after all updates, rebuild with prefix sum:",
+            "// for(int i = 1; i <= n; i++) ${1:diff}[i] += ${1:diff}[i - 1];$0"
+        ],
+        "description": "Difference array for O(1) range updates, O(n) final rebuild via prefix sum"
+    },
+
+    "algo_binary_search_lower": {
+        "prefix": "bsearch",
+        "body": [
+            "int lo = 0, hi = ${1:n};",
+            "while(lo < hi){",
+            "    int mid = lo + (hi - lo) / 2;",
+            "    if(${2:cond}) hi = mid;",
+            "    else lo = mid + 1;",
+            "}$0"
+        ],
+        "description": "Binary search template (finds first index where cond is true)"
+    },
+
+    "algo_two_pointer_window": {
+        "prefix": "twoptr",
+        "body": [
+            "int l = 0;",
+            "for(int r = 0; r < ${1:n}; r++){",
+            "    // add ${2:arr}[r] to window",
+            "    while(${3:window_invalid}){",
+            "        // remove ${2:arr}[l] from window",
+            "        l++;",
+            "    }",
+            "    $0",
+            "}"
+        ],
+        "description": "Sliding window two-pointer template"
+    },
+
+    "algo_kadane": {
+        "prefix": "kadane",
+        "body": [
+            "ll best = LLONG_MIN, cur = 0;",
+            "for(int i = 0; i < ${1:n}; i++){",
+            "    cur = max((ll)${2:arr}[i], cur + ${2:arr}[i]);",
+            "    best = max(best, cur);",
+            "}$0"
+        ],
+        "description": "Kadane's algorithm, maximum subarray sum"
+    },
+
+    "algo_fenwick": {
+        "prefix": "fenwick",
+        "body": [
+            "class Fenwick{",
+            "    public:",
+            "    vector<ll> tree;",
+            "    int n;",
+            "    Fenwick(int n) : n(n){",
+            "        tree.assign(n + 1, 0);",
+            "    }",
+            "",
+            "    void update(int i, ll delta){",
+            "        for(++i; i <= n; i += i & (-i)) tree[i] += delta;",
+            "    }",
+            "",
+            "    ll query(int i){",
+            "        ll sum = 0;",
+            "        for(++i; i > 0; i -= i & (-i)) sum += tree[i];",
+            "        return sum;",
+            "    }",
+            "",
+            "    ll query(int l, int r){",
+            "        return query(r) - (l == 0 ? 0 : query(l - 1));",
+            "    }",
+            "};$0"
+        ],
+        "description": "Fenwick tree / BIT, point update and range sum query (0-indexed interface)"
+    },
+
+    "algo_segtree_point_update": {
+        "prefix": "segtree",
+        "body": [
+            "class SegTree{",
+            "    public:",
+            "    int n;",
+            "    vector<ll> tree;",
+            "    SegTree(int n) : n(n){",
+            "        tree.assign(4 * n, 0);",
+            "    }",
+            "",
+            "    void update(int node, int start, int end, int idx, ll val){",
+            "        if(start == end){",
+            "            tree[node] = val;",
+            "            return;",
+            "        }",
+            "        int mid = (start + end) / 2;",
+            "        if(idx <= mid) update(2 * node, start, mid, idx, val);",
+            "        else update(2 * node + 1, mid + 1, end, idx, val);",
+            "        tree[node] = tree[2 * node] + tree[2 * node + 1]; // swap op for min/max/etc",
+            "    }",
+            "",
+            "    ll query(int node, int start, int end, int l, int r){",
+            "        if(r < start or end < l) return 0; // identity for the merge op",
+            "        if(l <= start and end <= r) return tree[node];",
+            "        int mid = (start + end) / 2;",
+            "        return query(2 * node, start, mid, l, r) + query(2 * node + 1, mid + 1, end, l, r);",
+            "    }",
+            "};$0"
+        ],
+        "description": "Generic segment tree, point update + range query (swap + and identity 0 for min/max/gcd etc)"
+    },
+
+    "algo_segtree_lazy": {
+        "prefix": "segtreelazy",
+        "body": [
+            "class SegTreeLazy{",
+            "    public:",
+            "    int n;",
+            "    vector<ll> tree, lazy;",
+            "    SegTreeLazy(int n) : n(n){",
+            "        tree.assign(4 * n, 0);",
+            "        lazy.assign(4 * n, 0);",
+            "    }",
+            "",
+            "    void push(int node, int start, int end){",
+            "        if(lazy[node] == 0) return;",
+            "        tree[node] += (end - start + 1) * lazy[node];",
+            "        if(start != end){",
+            "            lazy[2 * node] += lazy[node];",
+            "            lazy[2 * node + 1] += lazy[node];",
+            "        }",
+            "        lazy[node] = 0;",
+            "    }",
+            "",
+            "    void update(int node, int start, int end, int l, int r, ll val){",
+            "        push(node, start, end);",
+            "        if(r < start or end < l) return;",
+            "        if(l <= start and end <= r){",
+            "            lazy[node] += val;",
+            "            push(node, start, end);",
+            "            return;",
+            "        }",
+            "        int mid = (start + end) / 2;",
+            "        update(2 * node, start, mid, l, r, val);",
+            "        update(2 * node + 1, mid + 1, end, l, r, val);",
+            "        tree[node] = tree[2 * node] + tree[2 * node + 1];",
+            "    }",
+            "",
+            "    ll query(int node, int start, int end, int l, int r){",
+            "        push(node, start, end);",
+            "        if(r < start or end < l) return 0;",
+            "        if(l <= start and end <= r) return tree[node];",
+            "        int mid = (start + end) / 2;",
+            "        return query(2 * node, start, mid, l, r) + query(2 * node + 1, mid + 1, end, l, r);",
+            "    }",
+            "};$0"
+        ],
+        "description": "Segment tree with lazy propagation, range add + range sum"
+    },
+
+    "algo_sparse_table": {
+        "prefix": "sparsetable",
+        "body": [
+            "int LOG2 = 1;",
+            "while((1 << LOG2) <= ${1:n}) LOG2++;",
+            "vector<vector<ll>> sparse(LOG2, vector<ll>(${1:n}));",
+            "sparse[0] = ${2:arr};",
+            "",
+            "for(int j = 1; j < LOG2; j++){",
+            "    for(int i = 0; i + (1 << j) <= ${1:n}; i++){",
+            "        sparse[j][i] = min(sparse[j - 1][i], sparse[j - 1][i + (1 << (j - 1))]);",
+            "    }",
+            "}",
+            "",
+            "// query [l, r], inclusive",
+            "auto rangemin = [&](int l, int r){",
+            "    int k = 31 - __builtin_clz(r - l + 1);",
+            "    return min(sparse[k][l], sparse[k][r - (1 << k) + 1]);",
+            "};$0"
+        ],
+        "description": "Sparse table for O(1) range minimum query (idempotent op, no updates)"
+    },
+
+    "algo_kmp": {
+        "prefix": "kmp",
+        "body": [
+            "vector<int> kmp_table(const string& s){",
+            "    int n = s.size();",
+            "    vector<int> pi(n, 0);",
+            "    for(int i = 1; i < n; i++){",
+            "        int j = pi[i - 1];",
+            "        while(j > 0 and s[i] != s[j]) j = pi[j - 1];",
+            "        if(s[i] == s[j]) j++;",
+            "        pi[i] = j;",
+            "    }",
+            "    return pi;",
+            "}",
+            "",
+            "// search pattern p in text t",
+            "vector<int> kmp_search(const string& t, const string& p){",
+            "    string combined = p + '#' + t;",
+            "    vector<int> pi = kmp_table(combined);",
+            "    vector<int> matches;",
+            "    for(int i = (int)p.size() + 1; i < (int)combined.size(); i++){",
+            "        if(pi[i] == (int)p.size()) matches.push_back(i - 2 * (int)p.size());",
+            "    }",
+            "    return matches;",
+            "}$0"
+        ],
+        "description": "KMP prefix function + pattern search (occurrences of p in t)"
+    },
+
+    "algo_z_function": {
+        "prefix": "zfunc",
+        "body": [
+            "vector<int> z_function(const string& s){",
+            "    int n = s.size();",
+            "    vector<int> z(n, 0);",
+            "    int l = 0, r = 0;",
+            "    for(int i = 1; i < n; i++){",
+            "        if(i < r) z[i] = min(r - i, z[i - l]);",
+            "        while(i + z[i] < n and s[z[i]] == s[i + z[i]]) z[i]++;",
+            "        if(i + z[i] > r){",
+            "            l = i;",
+            "            r = i + z[i];",
+            "        }",
+            "    }",
+            "    return z;",
+            "}$0"
+        ],
+        "description": "Z-function, z[i] = length of longest common prefix of s and s[i:]"
+    },
+
+    "algo_trie": {
+        "prefix": "trie",
+        "body": [
+            "class Trie{",
+            "    public:",
+            "    struct Node{",
+            "        map<char, int> next;",
+            "        bool end = false;",
+            "    };",
+            "    vector<Node> nodes;",
+            "",
+            "    Trie(){ nodes.push_back(Node()); }",
+            "",
+            "    void insert(const string& s){",
+            "        int cur = 0;",
+            "        for(char c : s){",
+            "            if(!nodes[cur].next.count(c)){",
+            "                nodes[cur].next[c] = nodes.size();",
+            "                nodes.push_back(Node());",
+            "            }",
+            "            cur = nodes[cur].next[c];",
+            "        }",
+            "        nodes[cur].end = true;",
+            "    }",
+            "",
+            "    bool search(const string& s){",
+            "        int cur = 0;",
+            "        for(char c : s){",
+            "            if(!nodes[cur].next.count(c)) return false;",
+            "            cur = nodes[cur].next[c];",
+            "        }",
+            "        return nodes[cur].end;",
+            "    }",
+            "};$0"
+        ],
+        "description": "Trie (prefix tree), insert and exact search"
+    },
+
+    "algo_string_hash": {
+        "prefix": "strhash",
+        "body": [
+            "const ll HBASE = ${1:131}, HMOD = ${2:1000000007};",
+            "",
+            "vector<ll> buildhash(const string& s){",
+            "    int n = s.size();",
+            "    vector<ll> h(n + 1, 0), p(n + 1, 1);",
+            "    for(int i = 0; i < n; i++){",
+            "        h[i + 1] = (h[i] * HBASE + s[i]) % HMOD;",
+            "        p[i + 1] = (p[i] * HBASE) % HMOD;",
+            "    }",
+            "    return h; // keep p[] alongside for substring queries",
+            "}",
+            "",
+            "// hash of s[l, r), given prefix hash h and powers p",
+            "ll gethash(vector<ll>& h, vector<ll>& p, int l, int r){",
+            "    return ((h[r] - h[l] * p[r - l]) % HMOD + HMOD) % HMOD;",
+            "}$0"
+        ],
+        "description": "Polynomial string hashing, O(1) substring hash comparison"
+    },
+
+    "algo_dinic": {
+        "prefix": "dinic",
+        "body": [
+            "class Dinic{",
+            "    public:",
+            "    struct Edge{ int to; ll cap, flow; };",
+            "    vector<Edge> edges;",
+            "    vector<vector<int>> adj;",
+            "    vector<int> level, it;",
+            "    int n;",
+            "",
+            "    Dinic(int n) : n(n){",
+            "        adj.resize(n);",
+            "    }",
+            "",
+            "    void addedge(int u, int v, ll cap){",
+            "        adj[u].push_back(edges.size());",
+            "        edges.push_back({v, cap, 0});",
+            "        adj[v].push_back(edges.size());",
+            "        edges.push_back({u, 0, 0}); // reverse edge, 0 capacity",
+            "    }",
+            "",
+            "    bool bfs(int s, int t){",
+            "        level.assign(n, -1);",
+            "        queue<int> q;",
+            "        level[s] = 0;",
+            "        q.push(s);",
+            "        while(!q.empty()){",
+            "            int u = q.front(); q.pop();",
+            "            for(int id : adj[u]){",
+            "                auto& e = edges[id];",
+            "                if(level[e.to] == -1 and e.cap - e.flow > 0){",
+            "                    level[e.to] = level[u] + 1;",
+            "                    q.push(e.to);",
+            "                }",
+            "            }",
+            "        }",
+            "        return level[t] != -1;",
+            "    }",
+            "",
+            "    ll dfs(int u, int t, ll pushed){",
+            "        if(u == t or pushed == 0) return pushed;",
+            "        for(int& i = it[u]; i < (int)adj[u].size(); i++){",
+            "            int id = adj[u][i];",
+            "            auto& e = edges[id];",
+            "            if(level[e.to] != level[u] + 1 or e.cap - e.flow <= 0) continue;",
+            "            ll d = dfs(e.to, t, min(pushed, e.cap - e.flow));",
+            "            if(d > 0){",
+            "                e.flow += d;",
+            "                edges[id ^ 1].flow -= d;",
+            "                return d;",
+            "            }",
+            "        }",
+            "        return 0;",
+            "    }",
+            "",
+            "    ll maxflow(int s, int t){",
+            "        ll flow = 0;",
+            "        while(bfs(s, t)){",
+            "            it.assign(n, 0);",
+            "            while(ll pushed = dfs(s, t, LLONG_MAX)) flow += pushed;",
+            "        }",
+            "        return flow;",
+            "}",
+            "};$0"
+        ],
+        "description": "Dinic's algorithm for maximum flow (addedge(u,v,cap), then maxflow(s,t))"
+    },
+
+    "algo_bipartite_matching": {
+        "prefix": "bipmatch",
+        "body": [
+            "vector<int> matchL, matchR;",
+            "vector<bool> used;",
+            "",
+            "bool trykuhn(int u, vector<vector<int>>& adj){",
+            "    for(int v : adj[u]){",
+            "        if(used[v]) continue;",
+            "        used[v] = true;",
+            "        if(matchR[v] == -1 or trykuhn(matchR[v], adj)){",
+            "            matchR[v] = u;",
+            "            return true;",
+            "        }",
+            "    }",
+            "    return false;",
+            "}",
+            "",
+            "int maxmatching(vector<vector<int>>& adj, int nleft, int nright){",
+            "    matchR.assign(nright, -1);",
+            "    int result = 0;",
+            "    for(int u = 0; u < nleft; u++){",
+            "        used.assign(nright, false);",
+            "        if(trykuhn(u, adj)) result++;",
+            "    }",
+            "    return result;",
+            "}$0"
+        ],
+        "description": "Bipartite matching via Kuhn's algorithm (augmenting paths)"
+    },
+
+    "algo_levenshtein": {
+        "prefix": "levenshtein",
+        "body": [
+            "int levenshtein(const string& a, const string& b){",
+            "    int n = a.size(), m = b.size();",
+            "    vector<vector<int>> dp(n + 1, vector<int>(m + 1));",
+            "",
+            "    for(int i = 0; i <= n; i++) dp[i][0] = i;",
+            "    for(int j = 0; j <= m; j++) dp[0][j] = j;",
+            "",
+            "    for(int i = 1; i <= n; i++){",
+            "        for(int j = 1; j <= m; j++){",
+            "            if(a[i - 1] == b[j - 1]) dp[i][j] = dp[i - 1][j - 1];",
+            "            else dp[i][j] = 1 + min({dp[i - 1][j - 1], dp[i - 1][j], dp[i][j - 1]});",
+            "        }",
+            "    }",
+            "",
+            "    return dp[n][m];",
+            "}$0"
+        ],
+        "description": "Levenshtein / edit distance (insert, delete, replace)"
+    },
+
+    "algo_diff_array_2d": {
+        "prefix": "diffarr2d",
+        "body": [
+            "vector<vector<ll>> ${1:diff}(${2:rows} + 1, vector<ll>(${3:cols} + 1, 0));",
+            "",
+            "// range update: add val to rectangle [r1, r2] x [c1, c2], inclusive",
+            "void update2d(vector<vector<ll>>& diff, int r1, int c1, int r2, int c2, ll val){",
+            "    diff[r1][c1] += val;",
+            "    diff[r1][c2 + 1] -= val;",
+            "    diff[r2 + 1][c1] -= val;",
+            "    diff[r2 + 1][c2 + 1] += val;",
+            "}",
+            "",
+            "// rebuild into the actual 2D prefix sum after all updates are applied",
+            "void build2d(vector<vector<ll>>& diff, int rows, int cols){",
+            "    for(int i = 0; i <= rows; i++){",
+            "        for(int j = 1; j <= cols; j++) diff[i][j] += diff[i][j - 1];",
+            "    }",
+            "    for(int j = 0; j <= cols; j++){",
+            "        for(int i = 1; i <= rows; i++) diff[i][j] += diff[i - 1][j];",
+            "    }",
+            "}$0"
+        ],
+        "description": "2D difference array, O(1) rectangle range update, O(rows*cols) rebuild via row-then-column prefix sum"
+    },
+
+    "algo_lis": {
+        "prefix": "lis",
+        "body": [
+            "// use this when you need the length of the longest strictly increasing subsequence",
+            "// and you don't want O(n^2) dp because n can be 1e5+",
+            "// trick: tails[i] = smallest possible tail value of an increasing subsequence of length i+1",
+            "// it's NOT the actual LIS, just keeps the door open for longer ones later",
+            "vector<int> tails;",
+            "for(int x : ${1:arr}){",
+            "    auto it = lower_bound(tails.begin(), tails.end(), x); // use upper_bound for non-decreasing",
+            "    if(it == tails.end()) tails.push_back(x);",
+            "    else *it = x;",
+            "}",
+            "int lislen = tails.size();$0"
+        ],
+        "description": "LIS length in O(n log n) using the tails/patience-sorting trick"
+    },
+
+    "algo_01_bfs": {
+        "prefix": "01bfs",
+        "body": [
+            "// use this instead of dijkstra when every edge weight is only 0 or 1",
+            "// (e.g. grid with free moves vs moves that cost 1, or graphs with toggle edges)",
+            "// a deque lets you skip the log factor from a priority_queue entirely",
+            "vector<int> dist(${1:n}, INT_MAX);",
+            "deque<int> dq;",
+            "dist[${2:src}] = 0;",
+            "dq.push_front(${2:src});",
+            "",
+            "while(!dq.empty()){",
+            "    int u = dq.front(); dq.pop_front();",
+            "    for(auto& [v, w] : ${3:adj}[u]){ // w is 0 or 1",
+            "        if(dist[u] + w < dist[v]){",
+            "            dist[v] = dist[u] + w;",
+            "            // 0-weight edges go to the front so they get processed before anything further away",
+            "            if(w == 0) dq.push_front(v);",
+            "            else dq.push_back(v);",
+            "        }",
+            "    }",
+            "}$0"
+        ],
+        "description": "0-1 BFS, shortest path when edge weights are only 0 or 1 (faster than Dijkstra, no log factor)"
+    },
+
+    "algo_grundy_mex": {
+        "prefix": "grundy",
+        "body": [
+            "// mex (minimum excludant) = smallest non-negative integer NOT in a set",
+            "// grundy number of a game state = mex of the grundy numbers of all states you can move to",
+            "// a state is LOSING (P2 wins) exactly when its grundy number is 0",
+            "int mex(vector<int>& reachable){",
+            "    set<int> s(reachable.begin(), reachable.end());",
+            "    int m = 0;",
+            "    while(s.count(m)) m++;",
+            "    return m;",
+            "}",
+            "",
+            "// example: compute grundy[i] for a single-pile game up to n, where moves[] lists",
+            "// how many stones you're allowed to remove from a pile of size i",
+            "vector<int> grundy(${1:n} + 1, 0);",
+            "for(int i = 1; i <= ${1:n}; i++){",
+            "    vector<int> reachable;",
+            "    for(int move : ${2:moves}){",
+            "        if(i - move >= 0) reachable.push_back(grundy[i - move]);",
+            "    }",
+            "    grundy[i] = mex(reachable);",
+            "}",
+            "// for multiple independent piles, XOR their grundy numbers together.",
+            "// non-zero total = first player wins, zero = second player wins (Sprague-Grundy theorem)$0"
+        ],
+        "description": "mex + Grundy number computation for a single-pile impartial game, combine piles with XOR"
+    },
+
+    "algo_nim_xor": {
+        "prefix": "nimxor",
+        "body": [
+            "// classic nim: several heaps, each turn remove any number of stones from exactly one heap,",
+            "// whoever can't move loses. you do NOT need grundy numbers for plain nim, just xor the heap sizes.",
+            "// if the xor is 0 the position is already a loss for whoever moves next (assuming both play perfectly)",
+            "ll xorsum = 0;",
+            "for(ll heap : ${1:heaps}) xorsum ^= heap;",
+            "bool firstplayerwins = (xorsum != 0);$0"
+        ],
+        "description": "Nim game win check via XOR of heap sizes (Bouton's theorem)"
+    },
+
+    "algo_euler_tour": {
+        "prefix": "eulertour",
+        "body": [
+            "// use this when a problem asks subtree queries (sum/update over a whole subtree)",
+            "// the trick: flatten the tree with a dfs so every subtree becomes one contiguous range [tin[u], tout[u]]",
+            "// then subtree queries become range queries, so you can just bolt a fenwick/segtree on top",
+            "vector<int> tin(${1:n}), tout(${1:n});",
+            "int timer = 0;",
+            "",
+            "void dfs(vector<vector<int>>& adj, int u, int p){",
+            "    tin[u] = timer++;",
+            "    for(int v : adj[u]){",
+            "        if(v != p) dfs(adj, v, u);",
+            "    }",
+            "    tout[u] = timer - 1; // inclusive end of u's subtree range",
+            "}",
+            "",
+            "// node v is in u's subtree iff tin[u] <= tin[v] <= tout[u]$0"
+        ],
+        "description": "Euler tour (tin/tout) to flatten subtrees into contiguous ranges for Fenwick/segment tree queries"
+    },
+
+    "algo_tarjan_bridges": {
+        "prefix": "tarjanbridges",
+        "body": [
+            "// a bridge is an edge that, if removed, splits the graph into more components",
+            "// low[u] = the earliest-discovered node u can reach using at most one back-edge",
+            "// if the best a child can do is still later than you, the edge down to it is a bridge",
+            "vector<int> disc(${1:n}, -1), low(${1:n}, -1);",
+            "vector<pair<int,int>> bridges;",
+            "int timer = 0;",
+            "",
+            "void dfs(vector<vector<int>>& adj, int u, int parentedge){",
+            "    disc[u] = low[u] = timer++;",
+            "    for(int v : adj[u]){",
+            "        // parentedge guards against walking straight back along the edge you just came from",
+            "        // (use edge index, not just node, if the graph has multi-edges)",
+            "        if(v == parentedge) continue;",
+            "        if(disc[v] == -1){",
+            "            dfs(adj, v, u);",
+            "            low[u] = min(low[u], low[v]);",
+            "            if(low[v] > disc[u]) bridges.push_back({u, v});",
+            "        } else {",
+            "            low[u] = min(low[u], disc[v]); // back edge",
+            "        }",
+            "    }",
+            "}$0"
+        ],
+        "description": "Tarjan's bridge-finding (low-link DFS), also the base for articulation points"
+    },
+
+    "algo_nim_misere": {
+        "prefix": "nimmisere",
+        "body": [
+            "// misere nim = same rules as normal nim (remove any amount from one heap)",
+            "// but the player who takes the LAST stone LOSES instead of wins. sounds scary, it's basically free.",
+            "// the xor rule still works UNLESS every single heap has exactly 1 stone, that one edge case flips",
+            "ll xorsum = 0;",
+            "int heapsgt1 = 0;",
+            "for(ll heap : ${1:heaps}){",
+            "    xorsum ^= heap;",
+            "    if(heap > 1) heapsgt1++;",
+            "}",
+            "",
+            "bool firstplayerwins;",
+            "if(heapsgt1 == 0){",
+            "    // every heap is size 0 or 1, parity of heap count decides it (opposite of normal nim here)",
+            "    int ones = 0;",
+            "    for(ll heap : ${1:heaps}) if(heap == 1) ones++;",
+            "    firstplayerwins = (ones % 2 == 0);",
+            "} else {",
+            "    firstplayerwins = (xorsum != 0); // same as normal nim",
+            "}$0"
+        ],
+        "description": "Misere Nim (last player to move LOSES) win check, differs from normal nim only when all heaps are size <= 1"
+    },
+
+    "algo_staircase_nim": {
+        "prefix": "staircasenim",
+        "body": [
+            "// stones sit on steps 1..n (step 0 is the floor/ground, stones there are dead/out of play)",
+            "// a move takes some stones from a step and drops them any distance down toward the floor",
+            "// the trick: only ODD-numbered steps matter. even steps are a no-op for who wins,",
+            "// because any stone you shove off an even step, the opponent can always shove right back down an odd one",
+            "// so just run normal nim xor on the stone counts sitting on odd steps",
+            "ll xorsum = 0;",
+            "for(int step = 1; step <= ${1:n}; step += 2){",
+            "    xorsum ^= ${2:stonesOnStep}[step];",
+            "}",
+            "bool firstplayerwins = (xorsum != 0);$0"
+        ],
+        "description": "Staircase Nim win check, xor only the stone counts on odd-numbered steps"
+    },
+
+    "algo_subtraction_game_grundy": {
+        "prefix": "subgamegrundy",
+        "body": [
+            "// worked example of the grundy snippet above, for when you actually have a subtraction set",
+            "// like \"you can remove 1, 3, or 4 stones from a pile\" and want grundy[i] for every pile size",
+            "// this is the exact pattern you dry-run by hand to get G[5] etc, just coded up instead",
+            "vector<int> subtract = {${1:1, 3, 4}};",
+            "vector<int> grundy(${2:n} + 1, 0);",
+            "",
+            "for(int i = 1; i <= ${2:n}; i++){",
+            "    set<int> reachable;",
+            "    for(int s : subtract){",
+            "        if(i - s >= 0) reachable.insert(grundy[i - s]);",
+            "    }",
+            "    int m = 0;",
+            "    while(reachable.count(m)) m++;",
+            "    grundy[i] = m;",
+            "}",
+            "// multiple piles of this same game: xor all their grundy[size] values, nonzero = P1 wins$0"
+        ],
+        "description": "Grundy number table for a subtraction game (fixed move set), the concrete version of the generic mex template"
+    },
+
+    "algo_josephus_simulate": {
+        "prefix": "josephussim",
+        "body": [
+            "// the brute way: actually walk around the circle and kill every k-th person.",
+            "// fine up to maybe n ~ 1e6, after that it's too slow and you want the math version below",
+            "int n = ${1:n}, k = ${2:k};",
+            "vector<bool> alive(n, true);",
+            "int aliveCount = n, index = 0, counted = 0;",
+            "",
+            "while(aliveCount > 1){",
+            "    if(alive[index]){",
+            "        counted++;",
+            "        if(counted == k){",
+            "            alive[index] = false;",
+            "            aliveCount--;",
+            "            counted = 0;",
+            "        }",
+            "    }",
+            "    index = (index + 1) % n;",
+            "}",
+            "",
+            "// the one person left alive, 0-indexed",
+            "int survivor = find(alive.begin(), alive.end(), true) - alive.begin();$0"
+        ],
+        "description": "Josephus problem, direct circle simulation (every k-th person eliminated), O(n*k) worst case"
+    },
+
+    "algo_josephus_formula": {
+        "prefix": "josephusformula",
+        "body": [
+            "// the math trick: build up the answer for n people from the answer for n-1 people.",
+            "// josephus(1, k) = 0 obviously (only one person, they survive at index 0).",
+            "// going from n-1 survivors to n people just shifts and wraps the index by k.",
+            "// this is O(n) instead of O(n*k) and works for any n without actually simulating the circle",
+            "int josephus(int n, int k){",
+            "    int res = 0; // base case: with 1 person, survivor is at index 0",
+            "    for(int i = 2; i <= n; i++){",
+            "        res = (res + k) % i;",
+            "    }",
+            "    return res; // 0-indexed survivor position",
+            "}$0"
+        ],
+        "description": "Josephus problem, O(n) recurrence (no simulation needed), 0-indexed survivor"
+    },
+
+    "algo_josephus_k2": {
+        "prefix": "josephusk2",
+        "body": [
+            "// special case k = 2 (every 2nd person dies) has a neat closed form, no loop at all.",
+            "// write n = 2^m + l where 2^m is the largest power of 2 <= n, survivor is just 2*l + 1 (1-indexed)",
+            "// intuition: the first 'l' eliminations exactly clear out the extra people above the power of 2,",
+            "// and once you're down to a power of 2 the survivor is always position 1",
+            "int highestpow2 = 1;",
+            "while(highestpow2 * 2 <= ${1:n}) highestpow2 *= 2;",
+            "int l = ${1:n} - highestpow2;",
+            "int survivor1indexed = 2 * l + 1;$0"
+        ],
+        "description": "Josephus problem for k=2 specifically, O(log n) closed form via the largest power of 2 trick"
+    },
 }
